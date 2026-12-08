@@ -128,14 +128,89 @@
         // Simple animation for page title
         document.addEventListener('DOMContentLoaded', function() {
             const title = document.querySelector('.page-title');
-            title.style.opacity = '0';
-            title.style.transform = 'translateY(20px)';
-            
-            setTimeout(() => {
-                title.style.transition = 'all 0.8s ease';
-                title.style.opacity = '1';
-                title.style.transform = 'translateY(0)';
-            }, 300);
+            if (title) {
+                title.style.opacity = '0';
+                title.style.transform = 'translateY(20px)';
+
+                setTimeout(() => {
+                    title.style.transition = 'all 0.8s ease';
+                    title.style.opacity = '1';
+                    title.style.transform = 'translateY(0)';
+                }, 300);
+            }
+
+            document.querySelectorAll('.blog-faq').forEach((faq, faqIndex) => {
+                const list = faq.querySelector('ul');
+                if (!list) return;
+
+                const items = Array.from(list.children).filter((item) =>
+                    item.matches('li.flex-column')
+                );
+
+                const activateItem = (activeItem) => {
+                    items.forEach((item) => {
+                        const isActive = item === activeItem;
+                        const trigger = item.querySelector('.blog-points');
+                        item.classList.toggle('is-active', isActive);
+
+                        if (trigger) {
+                            trigger.setAttribute('aria-expanded', String(isActive));
+                        }
+                    });
+                };
+
+                const reserveAccordionHeight = () => {
+                    const currentItem = items.find((item) => item.classList.contains('is-active')) || items[0];
+                    let tallestHeight = 0;
+
+                    faq.classList.add('is-measuring');
+                    list.style.minHeight = '';
+
+                    items.forEach((item) => {
+                        activateItem(item);
+                        tallestHeight = Math.max(tallestHeight, list.scrollHeight);
+                    });
+
+                    activateItem(currentItem);
+                    list.style.minHeight = `${Math.ceil(tallestHeight)}px`;
+                    faq.classList.remove('is-measuring');
+                };
+
+                items.forEach((item, itemIndex) => {
+                    const trigger = item.querySelector('.blog-points');
+                    const answer = item.querySelector('.blog-details-excerpt');
+                    if (!trigger) return;
+
+                    const answerId = `blog-faq-${faqIndex}-${itemIndex}`;
+                    const answerWrap = document.createElement('div');
+                    answerWrap.className = 'blog-faq-answer-wrap';
+                    answerWrap.id = answerId;
+                    trigger.setAttribute('role', 'button');
+                    trigger.setAttribute('tabindex', '0');
+                    trigger.setAttribute('aria-controls', answerId);
+
+                    if (answer) {
+                        answer.parentNode.insertBefore(answerWrap, answer);
+                        answerWrap.appendChild(answer);
+                    }
+
+                    trigger.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        activateItem(item);
+                    });
+                    trigger.addEventListener('keydown', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            activateItem(item);
+                        }
+                    });
+                });
+
+                activateItem(items.find((item) => item.classList.contains('is-active')) || items[0]);
+                reserveAccordionHeight();
+
+                window.addEventListener('resize', reserveAccordionHeight);
+            });
         });
     </script>
 @stop 

@@ -693,6 +693,10 @@
     margin: 0;
     padding: 0;
 }
+.blog-details-content.blog-faq.is-measuring,
+.blog-details-content.blog-faq.is-measuring * {
+    transition: none !important;
+}
 .blog-details-content.blog-faq > ul > li.flex-column {
     gap: 0;
     margin: 0;
@@ -704,14 +708,42 @@
     box-shadow: 0 7px 22px rgba(31, 31, 31, 0.06);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-.blog-details-content.blog-faq > ul > li.flex-column:hover {
+.blog-details-content.blog-faq > ul > li.flex-column:hover:not(.is-active) {
     transform: translateY(-2px);
     box-shadow: 0 12px 28px rgba(31, 31, 31, 0.1);
+}
+.blog-details-content.blog-faq > ul > li.flex-column.is-active {
+    color: var(--white);
+    background: var(--secondary);
+    border-color: var(--secondary);
+    box-shadow: 0 14px 32px rgba(248, 61, 68, 0.24);
 }
 .blog-details-content.blog-faq .blog-points {
     display: flex;
     align-items: center;
     gap: 12px;
+    width: 100%;
+    cursor: pointer;
+    outline: none;
+}
+.blog-details-content.blog-faq .blog-points::after {
+    content: "";
+    flex: 0 0 10px;
+    width: 10px;
+    height: 10px;
+    margin-left: auto;
+    border-right: 2px solid var(--secondary);
+    border-bottom: 2px solid var(--secondary);
+    transform: rotate(45deg);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.blog-details-content.blog-faq .blog-points:focus-visible {
+    border-radius: 8px;
+    box-shadow: 0 0 0 3px rgba(248, 61, 68, 0.2);
+}
+.blog-details-content.blog-faq li.is-active .blog-points::after {
+    border-color: var(--white);
+    transform: rotate(225deg);
 }
 .blog-details-content.blog-faq .blog-points strong {
     display: inline-flex;
@@ -725,17 +757,44 @@
     border-radius: 50%;
     font-size: 15px;
     line-height: 1;
+    transition: color 0.25s ease, background-color 0.25s ease;
 }
 .blog-details-content.blog-faq .blog-points span {
     color: #292929;
     font-size: 18px;
     line-height: 1.4;
+    transition: color 0.25s ease;
 }
-.blog-details-content.blog-faq > ul > li.flex-column .blog-details-excerpt {
-    margin: 12px 0 0 50px;
-    color: #666;
+.blog-details-content.blog-faq li.is-active .blog-points strong {
+    color: var(--secondary);
+    background: var(--white);
+}
+.blog-details-content.blog-faq li.is-active .blog-points span {
+    color: var(--white);
+}
+.blog-details-content.blog-faq .blog-faq-answer-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.35s ease, opacity 0.25s ease;
+}
+.blog-details-content.blog-faq li.is-active .blog-faq-answer-wrap {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+.blog-details-content.blog-faq .blog-faq-answer-wrap .blog-details-excerpt {
+    min-height: 0;
+    margin: 0 0 0 50px;
+    overflow: hidden;
+    color: rgba(255, 255, 255, 0.9);
     font-size: 16px;
     line-height: 1.65;
+    transform: translateY(-8px);
+    transition: margin-top 0.35s ease, transform 0.35s ease;
+}
+.blog-details-content.blog-faq li.is-active .blog-faq-answer-wrap .blog-details-excerpt {
+    margin-top: 12px;
+    transform: translateY(0);
 }
 .blog-title-point-para {
     display: flex;
@@ -1182,8 +1241,11 @@
         font-size: 16px;
     }
     .blog-details-content.blog-faq > ul > li.flex-column .blog-details-excerpt {
-        margin: 10px 0 0 44px;
+        margin: 0 0 0 44px;
         font-size: 15px;
+    }
+    .blog-details-content.blog-faq > ul > li.flex-column.is-active .blog-details-excerpt {
+        margin-top: 10px;
     }
     .blog-details-content ul li .blog-details-paraghraph {
         font-size: 16px;
